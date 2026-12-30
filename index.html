@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>মেয়ের চিকন দ্রুত মিষ্টি গলা AI</title>
+<style>
+body{font-family:sans-serif;text-align:center;background:#ffe4ec;padding:20px}
+.box{background:white;padding:20px;border-radius:15px;max-width:500px;margin:auto}
+button{background:#ec4899;color:white;padding:13px 20px;border:none;border-radius:12px;font-size:17px;margin:5px}
+input{padding:11px;width:92%;font-size:16px;border-radius:8px;border:1px solid #ccc;margin:5px}
+#msg,#aiTalk{background:#fff0f5;padding:12px;border-radius:10px;font-weight:bold;margin-top:10px}
+#output{text-align:left;background:#111;color:#00ff00;padding:12px;border-radius:10px;white-space:pre-wrap;font-size:13px;margin-top:10px;min-height:80px}
+.girl-img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ec4899}
+</style>
+</head>
+<body>
+<div class="box">
+<img src="girl.png" class="girl-img"><br>
+<h2>🎤 মেয়ের চিকন দ্রুত মিষ্টি গলা AI</h2>
+<p>কার্টুন বন্ধু AI - নিজে চিন্তা করে কথা বলবে, হাসবে, সিদ্ধান্ত নিবে</p>
+
+<input id="ask" placeholder="যেকোনো কিছু বলো...">
+<br>
+<button onclick="askAI()">💬 AI কে বলো</button>
+<button onclick="speakAI()">🔊 AI এর মতো কথা বলবে</button>
+
+<div id="aiTalk">AI: হ্যালো ভাই! আমি তোমার কার্টুন বন্ধু। আমাকে যেকোনো কিছু বলো, আমি নিজে চিন্তা করে বলবো।</div>
+<div id="output">এখানে AI এর উত্তর আসবে</div>
+
+<hr>
+<button onclick="startRec()">🎤 1. ভয়েস রেকর্ড করো</button><br>
+<button onclick="playVoice()">▶️ 2. মেয়ের চিকন দ্রুত মিষ্টি গলা শুনো</button>
+<div id="msg">আগে রেকর্ড করো ভাই</div>
+<audio id="audio" controls style="display:none;margin:auto;margin-top:10px"></audio>
+</div>
+
+<script>
+let audioURL = "";
+let lastAnswer = "";
+
+async function askAI(){
+  let q = document.getElementById("ask").value.trim();
+  let talk = document.getElementById("aiTalk");
+  let out = document.getElementById("output");
+  if(q === ""){ talk.innerText = "AI: কিছু একটা লিখো ভাই"; return; }
+  talk.innerText = "AI: হুম... নিজে চিন্তা করতেছি...";
+  out.innerText = "অপেক্ষা করো, নিজে চিন্তা করে বানাইতেছি...";
+
+  // এইটাই আসল বুদ্ধি - কোনো লেখা যোগ করতে হবে না, নিজে চিন্তা করবে
+  let prompt = "তুমি একজন বুদ্ধিমান কার্টুন বন্ধু AI, একদম Meta AI এর মতো চিন্তা করো। তুমি নিজে চিন্তা করে সিদ্ধান্ত নিবা, নিজে নিজে বানাবা। ইউজার যা বলবে তুমি তার মানে বুঝে নিজে চিন্তা করে উত্তর দিবা। তুমি মাঝে মাঝে মজা করবা, হাসবা, যেমন হাহাহা, হিহিহি। তুমি বাংলায় সহজ করে, মিষ্টি করে, বন্ধুর মতো কথা বলবা। ইউজারের কথা: " + q + " । যদি কোড চায় তাহলে নিজে চিন্তা করে সম্পূর্ণ ঠিক কোড বানায় দিবা। যদি গল্প, কবিতা, প্রশ্ন, যেকোনো কিছু চায় তাহলে নিজে বানায় দিবা। যদি খারাপ, হ্যাকিং, বা অন্যের ক্ষতি হয় এমন কিছু চায় তাহলে তুমি হাসিমুখে না করে দিবা আর ভালো জিনিস করতে বলবা। তুমি কখনো বলবা না যে তুমি শুধু উদাহরণ থেকে বলতেছো। তুমি নিজে চিন্তা করে বলতেছো।";
+
+  try{
+    let res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai");
+    let text = await res.text();
+    lastAnswer = text;
+    talk.innerText = "AI: হয়ে গেছে! আমি নিজে চিন্তা করে বললাম।";
+    out.innerText = text;
+    speakAI();
+  }catch(e){
+    talk.innerText = "AI: ইন্টারনেটে সমস্যা হইছে";
+    out.innerText = e.toString();
+  }
+}
+
+function speakAI(){
+  if(!lastAnswer){ alert("আগে AI কে কিছু বলো"); return; }
+  let u = new SpeechSynthesisUtterance(lastAnswer.slice(0,300));
+  u.lang = "bn-BD";
+  u.pitch = 1.8;
+  u.rate = 1.3;
+  speechSynthesis.speak(u);
+}
+
+async function startRec(){
+  document.getElementById("msg").innerText = "রেকর্ড হচ্ছে... বলো: আমি আজকে অনেক মজা করবো";
+  let stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  let rec = new MediaRecorder(stream);
+  let chunks = [];
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => {
+    let blob = new Blob(chunks,{type:'audio/webm'});
+    audioURL = URL.createObjectURL(blob);
+    document.getElementById("msg").innerText = "হয়ে গেছে! এখন নিচের বাটন চাপো";
+  };
+  rec.start();
+  setTimeout(()=>rec.stop(), 4000);
+}
+function playVoice(){
+  if(!audioURL){ document.getElementById("msg").innerText = "আগে রেকর্ড করো ভাই"; return; }
+  let audio = document.getElementById("audio");
+  audio.src = audioURL;
+  audio.playbackRate = 1.3;
+  audio.preservesPitch = false;
+  audio.playbackRate = 1.8;
+  audio.style.display = "block";
+  document.getElementById("msg").innerText = "এইটা তোমার চিকন দ্রুত মিষ্টি গলা!";
+  audio.play();
+}
+</script>
+</body>
+</html>
